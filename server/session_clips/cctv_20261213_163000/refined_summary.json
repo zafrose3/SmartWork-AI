@@ -1,0 +1,100 @@
+{
+  "session_dir": "D:\\MINIPROJECT\\server\\session_clips\\cctv_20261213_163000",
+  "backbone": "i3d_r50 (pytorchvideo)",
+  "clip_len": 16,
+  "batch_size": 8,
+  "tracks": {
+    "1": {
+      "track_id": 1,
+      "total_frames_logged": 9,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 17,
+          "start_ts": 1797159600.28465,
+          "end_ts": 1797159629.7863429,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.96,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "3": {
+      "track_id": 3,
+      "total_frames_logged": 8,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 17,
+          "start_ts": 1797159600.28465,
+          "end_ts": 1797159629.7863429,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.55,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "14": {
+      "track_id": 14,
+      "total_frames_logged": 6,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Talking / Dialogue",
+      "activity_distribution_pct": {
+        "Talking / Dialogue": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 6,
+          "end_frame": 17,
+          "start_ts": 1797159610.0692708,
+          "end_ts": 1797159629.7863429,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Talking / Dialogue",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "17": {
+      "track_id": 17,
+      "total_frames_logged": 5,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 14,
+          "start_ts": 1797159600.28465,
+          "end_ts": 1797159624.946624,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartWork AI — Live CCTV Simulation</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+    <link rel="icon" type="image/png" href="/static/logo_favicon.png">
+    <link rel="shortcut icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/css/style.css?v=7">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 20px;
+            max-width: 1280px;
+            margin: 0 auto;
+            align-items: start;
+        }
+        @media (max-width: 1024px) {
+            .sim-grid { grid-template-columns: 1fr; }
+        }
+        .sim-video-box {
+            position: relative;
+            background: #0f172a;
+            border-radius: 14px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            max-height: 360px;
+            border: 1.5px solid #d8b4fe;
+        }
+        #sim-video, #sim-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        #sim-canvas {
+            pointer-events: none;
+        }
+        .sim-hud-top {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 4;
+        }
+        .sim-pill {
+            background: rgba(15, 23, 42, 0.85);
+            color: #f8fafc;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .sim-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #94a3b8;
+        }
+        .sim-dot.live {
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+        .ref-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+            gap: 10px;
+            max-height: 540px;
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-top: 12px;
+        }
+        .ref-card {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+        }
+        .ref-card.active-match {
+            border-color: #059669;
+            background: #ecfdf5;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.16);
+        }
+        .ref-card img {
+            width: 68px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 6px;
+        }
+        .ref-name {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .ref-status {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .ref-card.active-match .ref-status {
+            color: #047857;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <div class="logo-box">
+                <img src="/static/logo_favicon.png" alt="SmartWork AI Logo">
+            </div>
+            <div>
+                <h1>SmartWork AI</h1>
+                <p class="subtitle">Live CCTV Simulation • Crowd Activity-Only Mode (Anonymous YOLOv8n + ByteTrack)</p>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button class="btn-sm" id="sim-toggle-btn" onclick="toggleSimulation()" style="background: #2563eb; color: #ffffff; border: none; font-weight: 700;">
+                    Start CCTV Simulation
+                </button>
+                <button class="btn-sm" id="sim-pause-session-btn" onclick="toggleSimSessionPause()" style="background: #f59e0b; color: #ffffff; border: none; font-weight: 700;">
+                    Pause Session
+                </button>
+                <button class="btn-sm" id="sim-end-email-btn" onclick="endSimSessionAndEmail()" style="background: #059669; color: #ffffff; border: none; font-weight: 700;">
+                    End Session &amp; Email
+                </button>
+                <a href="/dashboard" class="btn-sm" style="background: #334155; color: #ffffff; text-decoration: none; font-weight: 600;">Dashboard</a>
+                <a href="/directory" class="btn-sm" style="background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; text-decoration: none; font-weight: 600;">Employee Directory</a>
+                <a href="/" class="btn-sm" style="background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; text-decoration: none; font-weight: 600;">Home</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="sim-grid">
+        <!-- Left: Simulated Live CCTV Camera Feed -->
+        <section class="card">
+            <div class="panel-header" style="margin-bottom: 12px;">
+                <div>
+                    <h3>Simulated Live CCTV Stream</h3>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <select id="sim-video-select" onchange="switchSimVideo()" style="background: #ffffff; border: 1.5px solid #d8b4fe; color: #2e1065; padding: 6px 10px; font-size: 0.82rem; font-weight: 700;">
+                        {% for vname in sim_videos %}
+                        <option value="/simulation-media/{{ vname }}" {% if loop.first %}selected{% endif %}>{{ vname }}</option>
+                        {% else %}
+                        <option value="" disabled selected>No simulation videos found</option>
+                        {% endfor %}
+                    </select>
+                    <label for="sim-video-upload" style="cursor: pointer; color: #4c1d95; font-size: 0.84rem; font-weight: 700; text-decoration: underline;">
+                        Upload Video
+                    </label>
+                    <input type="file" id="sim-video-upload" accept="video/*" onchange="handleSimVideoUpload(event)" style="display: none;">
+                    <span class="sim-pill" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;" id="sim-summary-pill">
+                        Standby
+                    </span>
+                </div>
+            </div>
+
+            <div class="sim-video-box">
+                <video id="sim-video" {% if has_video %}src="{{ default_video }}"{% endif %} muted playsinline></video>
+                <canvas id="sim-canvas"></canvas>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px;">
+                <input type="range" id="sim-seek-bar" min="0" max="100" value="0" step="0.1"
+                    style="flex: 1; accent-color: #ef4444; cursor: pointer; height: 5px;">
+                <span id="sim-time-display" style="font-size: 0.78rem; font-weight: 600; color: #475569; min-width: 82px; text-align: right; font-variant-numeric: tabular-nums;">
+                    0:00 / 0:00
+                </span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 10px;">
+                <div style="font-size: 0.84rem; color: #475569;" id="sim-active-names">
+                    Crowd Activity-Only Mode: <strong>Anonymous YOLOv8n + ByteTrack (No Face Recognition)</strong>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button type="button" class="btn-sm" onclick="document.getElementById('sim-video-upload').click()">
+                        Upload Your Own CCTV Video
+                    </button>
+                    <button type="button" class="btn-sm" onclick="toggleSimulation()" id="sim-btn-bottom">
+                        Start Live CCTV Simulation
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Crowd Activity Distribution Donut + Live Email Alerts -->
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+        <section class="card panel-donut">
+            <div class="panel-header" style="margin-bottom: 8px;">
+                <div>
+                    <h3>Crowd Activity Distribution</h3>
+                    <p class="panel-sub">Cumulative anonymous activity breakdown across analyzed frames</p>
+                </div>
+            </div>
+
+            <div class="donut-wrapper">
+                <canvas id="simActivityDonutChart"></canvas>
+            </div>
+            <div class="donut-legend" id="sim-donut-custom-legend">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <section class="card" style="padding: 16px 18px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                <label style="display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 0.92rem; color: #1e1b4b; cursor: pointer;">
+                    <input type="checkbox" id="sim-alert-enabled" onchange="saveCctvAlertConfig()">
+                    Live Email Alerts
+                </label>
+                <span id="sim-alert-status" style="font-size: 0.78rem; font-weight: 600; color: #64748b;">Off</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: 0.82rem; color: #334155; margin-bottom: 10px;">
+                <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="checkbox" class="sim-alert-event" value="Phone Usage" checked onchange="saveCctvAlertConfig()">
+                    Phone Usage
+                </label>
+                <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="checkbox" class="sim-alert-event" value="Dialogue / Conversing" onchange="saveCctvAlertConfig()">
+                    Dialogue / Conversing
+                </label>
+                <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="checkbox" class="sim-alert-event" value="Looking Away / Idle" onchange="saveCctvAlertConfig()">
+                    Looking Away / Idle
+                </label>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #475569;">
+                <label for="sim-alert-cooldown">Cooldown:</label>
+                <select id="sim-alert-cooldown" onchange="saveCctvAlertConfig()" style="padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: #fff;">
+                    <option value="15" selected>15s</option>
+                    <option value="20">20s</option>
+                    <option value="30">30s</option>
+                    <option value="45">45s</option>
+                    <option value="60">60s</option>
+                    <option value="120">120s</option>
+                </select>
+            </div>
+        </section>
+        </div>
+
+        <!-- Hidden Reference Gallery (disabled in Crowd Activity-Only Mode) -->
+        <section class="card" style="display: none;">
+            <div class="panel-header" style="margin-bottom: 8px;">
+                <div>
+                    <h3>Reference People (classroom_people.png)</h3>
+                    <p class="panel-sub">{{ sim_people | length }} enrolled profiles — highlights green when matched live in CCTV</p>
+                </div>
+            </div>
+
+            <div class="ref-grid" id="ref-grid">
+                {% for person in sim_people %}
+                <div class="ref-card" id="ref-{{ person.emp_id }}" data-name="{{ person.name }}">
+                    <img src="{{ person.img_url }}" alt="{{ person.name }}">
+                    <div class="ref-name">{{ person.name }}</div>
+                    <div class="ref-status" id="ref-status-{{ person.emp_id }}">Enrolled</div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <script>
+        window.ADMIN_EMAIL = {{ (admin_email or "") | tojson }};
+        const simVideo = document.getElementById('sim-video');
+        const simCanvas = document.getElementById('sim-canvas');
+        const simCtx = simCanvas ? simCanvas.getContext('2d') : null;
+        let isSimRunning = false;
+        let simTimer = null;
+        const SIM_QUEUE_MAX = 40;
+        let simFrameQueue = [];
+        let isSimQueueDraining = false;
+        let isSimBackpressured = false;
+        let simGeneration = 0;
+        let simAbortController = null;
+
+        async function resetSimTrackerAndQueue() {
+            simGeneration++;
+            simFrameQueue = [];
+            isSimBackpressured = false;
+            if (simAbortController) {
+                try { simAbortController.abort(); } catch (_) {}
+            }
+            try {
+                await fetch('/api/cctv/reset-tracker', { method: 'POST' });
+            } catch (_) {}
+        }
+
+        function formatSimTime(sec) {
+            if (!Number.isFinite(sec) || sec < 0) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        const simSeekBar = document.getElementById('sim-seek-bar');
+        const simTimeDisplay = document.getElementById('sim-time-display');
+        let isSimSeeking = false;
+
+        function syncSimProgressUI() {
+            if (!simVideo || isSimSeeking) return;
+            const cur = simVideo.currentTime || 0;
+            const dur = Number.isFinite(simVideo.duration) && simVideo.duration > 0 ? simVideo.duration : 0;
+            if (simSeekBar) {
+                simSeekBar.value = dur > 0 ? String((cur / dur) * 100) : '0';
+            }
+            if (simTimeDisplay) {
+                simTimeDisplay.textContent = `${formatSimTime(cur)} / ${formatSimTime(dur)}`;
+            }
+        }
+
+        if (simSeekBar && simVideo) {
+            simSeekBar.addEventListener('input', () => {
+                isSimSeeking = true;
+                const dur = Number.isFinite(simVideo.duration) && simVideo.duration > 0 ? simVideo.duration : 0;
+                const targetTime = (parseFloat(simSeekBar.value) / 100) * dur;
+                if (simTimeDisplay) {
+                    simTimeDisplay.textContent = `${formatSimTime(targetTime)} / ${formatSimTime(dur)}`;
+                }
+            });
+            simSeekBar.addEventListener('change', () => {
+                const dur = Number.isFinite(simVideo.duration) && simVideo.duration > 0 ? simVideo.duration : 0;
+                if (dur > 0) {
+                    simVideo.currentTime = (parseFloat(simSeekBar.value) / 100) * dur;
+                }
+                isSimSeeking = false;
+            });
+        }
+
+        function updateSimDrainingBanner() {
+            const activeNamesEl = document.getElementById('sim-active-names');
+            const totalLabel = Number.isFinite(lockedTotalPeople) ? String(lockedTotalPeople) : '--';
+            if (!activeNamesEl) return;
+            if (!isSimRunning && (isSimQueueDraining || simFrameQueue.length > 0)) {
+                const rem = simFrameQueue.length + (isSimQueueDraining ? 1 : 0);
+                activeNamesEl.innerHTML = `Crowd Activity-Only Mode: <strong>Total People: ${totalLabel}</strong> • <span style="color:#2563eb;font-weight:700;">Updating... (${rem} frame${rem === 1 ? '' : 's'} left)</span>`;
+            } else if (Number.isFinite(lockedTotalPeople)) {
+                activeNamesEl.innerHTML = `Crowd Activity-Only Mode: <strong>Total People: ${totalLabel}</strong>`;
+            }
+        }
+
+        if (simVideo && simCanvas) {
+            simVideo.addEventListener('loadedmetadata', () => {
+                simCanvas.width = simVideo.videoWidth || 1280;
+                simCanvas.height = simVideo.videoHeight || 720;
+                syncSimProgressUI();
+            });
+            simVideo.addEventListener('timeupdate', syncSimProgressUI);
+            simVideo.addEventListener('ended', () => {
+                isSimRunning = false;
+                if (simTimer) clearInterval(simTimer);
+                const btnTop = document.getElementById('sim-toggle-btn');
+                const btnBottom = document.getElementById('sim-btn-bottom');
+                const dot = document.getElementById('sim-dot');
+                const statusText = document.getElementById('sim-status-text');
+                if (btnTop) btnTop.textContent = 'Start CCTV Simulation';
+                if (btnBottom) btnBottom.textContent = 'Start Live CCTV Simulation';
+                if (dot) dot.classList.remove('live');
+                if (statusText) {
+                    statusText.textContent = (isSimQueueDraining || simFrameQueue.length > 0)
+                        ? 'Updating...'
+                        : 'CCTV Video Completed';
+                }
+                updateSimDrainingBanner();
+            });
+        }
+
+        let uploadedVideoUrl = null;
+        let lockedTotalPeople = null;
+        let scanTotalSeq = 0;
+
+        function renderLockedTotalUI(confidentCount = null, interactionsCount = 0) {
+            const totalLabel = Number.isFinite(lockedTotalPeople) ? String(lockedTotalPeople) : 'Scanning...';
+            const confLabel = Number.isFinite(confidentCount) ? String(confidentCount) : '--';
+            const detectedPill = document.getElementById('sim-detected-pill');
+            const summaryPill = document.getElementById('sim-summary-pill');
+            const activeNamesEl = document.getElementById('sim-active-names');
+            if (detectedPill) detectedPill.textContent = `Total: ${totalLabel} • Confident: ${confLabel}`;
+            if (summaryPill && Number.isFinite(lockedTotalPeople)) {
+                summaryPill.textContent = `Total People: ${totalLabel} • ${interactionsCount} Interaction`;
+            }
+            if (activeNamesEl) {
+                activeNamesEl.innerHTML = Number.isFinite(lockedTotalPeople)
+                    ? `Crowd Activity-Only Mode: <strong>Total People: ${totalLabel}</strong>`
+                    : 'Crowd Activity-Only Mode: <strong>Scanning full footage for Total People...</strong>';
+            }
+        }
+
+        async function scanTotalPeopleOnce({ videoName = null, file = null } = {}) {
+            const reqId = ++scanTotalSeq;
+            lockedTotalPeople = null;
+            renderLockedTotalUI(null, 0);
+            try {
+                const fd = new FormData();
+                if (file) {
+                    fd.append('file', file);
+                } else if (videoName) {
+                    fd.append('video_name', videoName);
+                } else {
+                    return;
+                }
+                const res = await fetch('/api/cctv/scan-total-people', {
+                    method: 'POST',
+                    body: fd
+                });
+                if (reqId !== scanTotalSeq || !res.ok) return;
+                const payload = await res.json();
+                if (reqId !== scanTotalSeq) return;
+                if (payload.success && Number.isFinite(payload.total_people)) {
+                    lockedTotalPeople = payload.total_people;
+                    renderLockedTotalUI(null, 0);
+                }
+            } catch (err) {
+                console.warn('Could not scan total people:', err);
+            }
+        }
+
+        function handleSimVideoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file || !simVideo) return;
+            if (uploadedVideoUrl) URL.revokeObjectURL(uploadedVideoUrl);
+            uploadedVideoUrl = URL.createObjectURL(file);
+            if (simCtx && simCanvas) simCtx.clearRect(0, 0, simCanvas.width, simCanvas.height);
+            resetSimDonut();
+
+            simVideo.src = uploadedVideoUrl;
+            simVideo.load();
+            resetSimTrackerAndQueue();
+            scanTotalPeopleOnce({ file });
+
+            const sel = document.getElementById('sim-video-select');
+            if (sel) {
+                let customOpt = sel.querySelector('option[value="__custom__"]');
+                if (!customOpt) {
+                    customOpt = document.createElement('option');
+                    customOpt.value = '__custom__';
+                    sel.appendChild(customOpt);
+                }
+                customOpt.textContent = `Uploaded: ${file.name}`;
+                sel.value = '__custom__';
+            }
+
+            const activeNamesEl = document.getElementById('sim-active-names');
+            if (activeNamesEl) {
+                activeNamesEl.innerHTML = `Uploaded Video: <strong>${file.name}</strong> — Live Crowd Activity-Only Mode`;
+            }
+
+            if (!isSimRunning) {
+                toggleSimulation();
+            } else {
+                simVideo.play();
+            }
+        }
+
+        function switchSimVideo() {
+            const sel = document.getElementById('sim-video-select');
+            if (!simVideo || !sel) return;
+            isSimRunning = false;
+            if (simTimer) clearInterval(simTimer);
+            resetSimTrackerAndQueue();
+            if (simCtx && simCanvas) simCtx.clearRect(0, 0, simCanvas.width, simCanvas.height);
+            resetSimDonut();
+            simVideo.pause();
+            simVideo.src = sel.value;
+            simVideo.load();
+            const btnTop = document.getElementById('sim-toggle-btn');
+            const btnBottom = document.getElementById('sim-btn-bottom');
+            if (btnTop) btnTop.textContent = 'Start CCTV Simulation';
+            if (btnBottom) btnBottom.textContent = 'Start Live CCTV Simulation';
+            if (sel.value && sel.value !== '__custom__') {
+                const vname = sel.value.split('/').pop();
+                scanTotalPeopleOnce({ videoName: vname });
+            }
+        }
+
+        function toggleSimulation() {
+            const btnTop = document.getElementById('sim-toggle-btn');
+            const btnBottom = document.getElementById('sim-btn-bottom');
+            const dot = document.getElementById('sim-dot');
+            const statusText = document.getElementById('sim-status-text');
+
+            if (!simVideo) {
+                alert('Simulation video was not found.');
+                return;
+            }
+
+            if (!isSimRunning) {
+                if (simVideo.ended) {
+                    simVideo.currentTime = 0;
+                    resetSimTrackerAndQueue();
+                }
+                isSimRunning = true;
+                simCanvas.width = simVideo.videoWidth || 1280;
+                simCanvas.height = simVideo.videoHeight || 720;
+                simVideo.play();
+
+                if (btnTop) btnTop.textContent = 'Pause Simulation';
+                if (btnBottom) btnBottom.textContent = 'Pause Live CCTV Simulation';
+                if (dot) dot.classList.add('live');
+                if (statusText) {
+                    statusText.textContent = isSimSessionPaused
+                        ? 'LIVE CCTV (RECORDING PAUSED)'
+                        : 'LIVE CCTV (ACTIVITY TRACKING)';
+                }
+
+                simTimer = setInterval(processSimFrame, 650);
+                processSimFrame();
+            } else {
+                isSimRunning = false;
+                simVideo.pause();
+                if (simTimer) clearInterval(simTimer);
+                resetSimTrackerAndQueue();
+
+                if (btnTop) btnTop.textContent = 'Start CCTV Simulation';
+                if (btnBottom) btnBottom.textContent = 'Start Live CCTV Simulation';
+                if (dot) dot.classList.remove('live');
+                if (statusText) statusText.textContent = 'CCTV Paused';
+            }
+        }
+
+        function captureSimFrameBase64() {
+            if (!simVideo || simVideo.readyState < 2) return null;
+            const vw = simVideo.videoWidth || 1280;
+            const vh = simVideo.videoHeight || 720;
+            const scale = Math.min(1, 640 / vw);
+            const off = document.createElement('canvas');
+            off.width = Math.max(1, Math.round(vw * scale));
+            off.height = Math.max(1, Math.round(vh * scale));
+            off.getContext('2d').drawImage(simVideo, 0, 0, off.width, off.height);
+            return off.toDataURL('image/jpeg', 0.75);
+        }
+
+        async function sendSimFramePayload(b64, gen, signal) {
+            const resp = await fetch('/api/kiosk/process-frame', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal,
+                body: JSON.stringify({
+                    workstation_id: 'WS-01',
+                    node_id: 'sim-cctv-01',
+                    image_base64: b64,
+                    camera_mode: 'cctv'
+                })
+            });
+            if (gen !== simGeneration) return;
+            if (resp.ok) {
+                const data = await resp.json();
+                if (gen !== simGeneration) return;
+                drawSimOverlays(data);
+                updateReferenceHighlights(data);
+            }
+        }
+
+        async function drainSimFrameQueue() {
+            if (isSimQueueDraining) return;
+            isSimQueueDraining = true;
+            try {
+                while (simFrameQueue.length > 0) {
+                    const item = simFrameQueue.shift();
+                    if (!item || item.gen !== simGeneration) continue;
+                    updateSimDrainingBanner();
+                    const controller = new AbortController();
+                    simAbortController = controller;
+                    try {
+                        await sendSimFramePayload(item.b64, item.gen, controller.signal);
+                    } catch (err) {
+                        if (!(err && err.name === 'AbortError')) {
+                            console.error('Simulation frame error:', err);
+                        }
+                    }
+                    updateSimDrainingBanner();
+                    if (item.gen !== simGeneration) break;
+                }
+            } finally {
+                isSimQueueDraining = false;
+                if (simFrameQueue.length > 0) {
+                    drainSimFrameQueue();
+                } else {
+                    updateSimDrainingBanner();
+                }
+            }
+        }
+
+        async function processSimFrame(forcePaused = false) {
+            if (forcePaused) {
+                simGeneration++;
+                simFrameQueue = [];
+                isSimBackpressured = false;
+                if (simAbortController) {
+                    try { simAbortController.abort(); } catch (_) {}
+                }
+                const b64 = captureSimFrameBase64();
+                if (!b64) return;
+                const controller = new AbortController();
+                simAbortController = controller;
+                try {
+                    await sendSimFramePayload(b64, simGeneration, controller.signal);
+                } catch (err) {
+                    if (!(err && err.name === 'AbortError')) {
+                        console.error('Simulation frame error:', err);
+                    }
+                }
+                return;
+            }
+
+            if (!isSimRunning) return;
+            if (simFrameQueue.length >= SIM_QUEUE_MAX) {
+                simFrameQueue.shift();
+            }
+
+            const b64 = captureSimFrameBase64();
+            if (!b64) return;
+            simFrameQueue.push({ b64, gen: simGeneration });
+            drainSimFrameQueue();
+        }
+
+        let simDonutChart = null;
+        let simActivityTotals = { working: 0, idle: 0, conversing: 0, phone: 0, categories: {}, frames: 0 };
+        let isSimSessionPaused = false;
+
+        const CCTV_CATEGORY_COLORS = {
+            'Screen-facing': '#10b981',
+            'Reading / Writing': '#3b82f6',
+            'Dialogue / Conversing': '#ec4899',
+            'Looking Away / Idle': '#f59e0b',
+            'Phone Usage': '#ef4444',
+            'Desk Activity (Other)': '#8b5cf6'
+        };
+
+        function classifyCctvPersonCategory(p) {
+            const st = (p && p.activity_state) || '';
+            if ((p && p.has_phone) || st.includes('Phone') || st.includes('Doomscrolling')) {
+                return 'Phone Usage';
+            }
+            if (st.includes('Speaking') || st.includes('Dialogue') || st.includes('Conversing') || st.includes('Chit-Chat')) {
+                return 'Dialogue / Conversing';
+            }
+            if (st.includes('Reading') || st.includes('Book') || st.includes('Writing')) {
+                return 'Reading / Writing';
+            }
+            if (st.includes('Away') || st.includes('Idle') || st.includes('Slouching')) {
+                return 'Looking Away / Idle';
+            }
+            if (st.includes('Screen-facing')) {
+                return 'Screen-facing';
+            }
+            return 'Desk Activity (Other)';
+        }
+
+        function updateSimSessionPauseUI(paused) {
+            isSimSessionPaused = Boolean(paused);
+            const btn = document.getElementById('sim-pause-session-btn');
+            const statusText = document.getElementById('sim-status-text');
+            if (btn) {
+                if (isSimSessionPaused) {
+                    btn.textContent = 'Resume Session';
+                    btn.style.background = '#2563eb';
+                    btn.title = 'Session recording is paused (excluded from email). Click to resume.';
+                } else {
+                    btn.textContent = 'Pause Session';
+                    btn.style.background = '#f59e0b';
+                    btn.title = 'Pause session recording without ending or emailing';
+                }
+            }
+            if (statusText) {
+                if (isSimRunning) {
+                    statusText.textContent = isSimSessionPaused
+                        ? 'LIVE CCTV (RECORDING PAUSED)'
+                        : 'LIVE CCTV (ACTIVITY TRACKING)';
+                } else {
+                    statusText.textContent = isSimSessionPaused
+                        ? 'CCTV Standby (Recording Paused)'
+                        : 'CCTV Standby';
+                }
+            }
+        }
+
+        async function toggleSimSessionPause() {
+            const btn = document.getElementById('sim-pause-session-btn');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/session/pause', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paused: !isSimSessionPaused })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    updateSimSessionPauseUI(data.paused);
+                }
+            } catch (err) {
+                alert('Failed to update session pause state: ' + err.message);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function getSimDynamicItems() {
+            const cats = simActivityTotals.categories || {};
+            const total = Object.values(cats).reduce((acc, v) => acc + v, 0);
+            if (total === 0) return [];
+            return Object.entries(cats)
+                .filter(([, cnt]) => cnt > 0)
+                .sort((a, b) => b[1] - a[1])
+                .map(([label, cnt]) => ({
+                    label,
+                    pct: (cnt / total) * 100,
+                    color: CCTV_CATEGORY_COLORS[label] || '#64748b'
+                }));
+        }
+
+        function getSimPercentages() {
+            const total = simActivityTotals.working + simActivityTotals.idle + simActivityTotals.conversing + simActivityTotals.phone;
+            if (total === 0) return { working: 0, idle: 0, conversing: 0, phone: 0, sum: 0 };
+            return {
+                working: (simActivityTotals.working / total) * 100,
+                idle: (simActivityTotals.idle / total) * 100,
+                conversing: (simActivityTotals.conversing / total) * 100,
+                phone: (simActivityTotals.phone / total) * 100,
+                sum: total
+            };
+        }
+
+        function renderSimDonutLegend(items) {
+            const legendEl = document.getElementById('sim-donut-custom-legend');
+            if (!legendEl) return;
+            if (!items || items.length === 0) {
+                legendEl.innerHTML = `
+                    <div class="legend-item" style="justify-content: center; color: #64748b;">
+                        <span>No actions detected yet</span>
+                    </div>
+                `;
+                return;
+            }
+            legendEl.innerHTML = items.map(item => `
+                <div class="legend-item">
+                    <div class="legend-left">
+                        <span class="legend-color" style="background: ${item.color};"></span>
+                        <span>${item.label}</span>
+                    </div>
+                    <span class="legend-pct">${item.pct.toFixed(1)}%</span>
+                </div>
+            `).join('');
+        }
+
+        function updateSimDonutChart() {
+            const canvas = document.getElementById('simActivityDonutChart');
+            if (!canvas) return;
+            const items = getSimDynamicItems();
+            const hasData = items.length > 0;
+            const labels = hasData ? items.map(i => i.label) : ['No Activity Data'];
+            const dataValues = hasData ? items.map(i => Number(i.pct.toFixed(1))) : [1];
+            const bgColors = hasData ? items.map(i => i.color) : ['#334155'];
+
+            if (!simDonutChart) {
+                simDonutChart = new Chart(canvas.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: dataValues,
+                            backgroundColor: bgColors,
+                            borderWidth: 0,
+                            hoverOffset: hasData ? 4 : 0
+                        }]
+                    },
+                    options: {
+                        cutout: '72%',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        if (simActivityTotals.frames === 0 || context.label === 'No Activity Data') {
+                                            return 'No activity logged yet';
+                                        }
+                                        return `${context.label}: ${Number(context.raw).toFixed(1)}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                simDonutChart.data.labels = labels;
+                simDonutChart.data.datasets[0].data = dataValues;
+                simDonutChart.data.datasets[0].backgroundColor = bgColors;
+                simDonutChart.data.datasets[0].hoverOffset = hasData ? 4 : 0;
+                simDonutChart.update();
+            }
+
+            const totalEl = document.getElementById('sim-donut-total');
+            if (totalEl) totalEl.textContent = String(simActivityTotals.frames);
+            renderSimDonutLegend(items);
+        }
+
+        function resetSimDonut() {
+            simGeneration++;
+            simFrameQueue = [];
+            isSimBackpressured = false;
+            if (simAbortController) {
+                try { simAbortController.abort(); } catch (_) {}
+                simAbortController = null;
+            }
+            simActivityTotals = { working: 0, idle: 0, conversing: 0, phone: 0, categories: {}, frames: 0 };
+            updateSimDonutChart();
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateSimDonutChart();
+            try {
+                const res = await fetch('/api/session/status');
+                if (res.ok) {
+                    const data = await res.json();
+                    updateSimSessionPauseUI(data.paused);
+                }
+            } catch (err) {
+                console.warn('Could not fetch session pause status:', err);
+            }
+            await loadCctvAlertConfig();
+            const sel = document.getElementById('sim-video-select');
+            if (sel && sel.value && sel.value !== '__custom__') {
+                scanTotalPeopleOnce({ videoName: sel.value.split('/').pop() });
+            }
+        });
+
+        async function loadCctvAlertConfig() {
+            try {
+                const res = await fetch('/api/cctv/alerts/config');
+                if (!res.ok) return;
+                const payload = await res.json();
+                const cfg = payload.config || {};
+                const enabledEl = document.getElementById('sim-alert-enabled');
+                const cooldownEl = document.getElementById('sim-alert-cooldown');
+                const statusEl = document.getElementById('sim-alert-status');
+                if (enabledEl) enabledEl.checked = Boolean(cfg.enabled);
+                if (cooldownEl && cfg.cooldown_sec) cooldownEl.value = String(cfg.cooldown_sec);
+                const selected = new Set(cfg.events || []);
+                document.querySelectorAll('.sim-alert-event').forEach(cb => {
+                    cb.checked = selected.has(cb.value);
+                });
+                if (statusEl) {
+                    statusEl.textContent = cfg.enabled
+                        ? (cfg.recipient_email ? `Active → ${cfg.recipient_email}` : 'Active (Sign in for email)')
+                        : 'Off';
+                    statusEl.style.color = cfg.enabled ? '#059669' : '#64748b';
+                }
+            } catch (err) {
+                console.warn('Could not load CCTV alert config:', err);
+            }
+        }
+
+        async function saveCctvAlertConfig() {
+            const enabledEl = document.getElementById('sim-alert-enabled');
+            const cooldownEl = document.getElementById('sim-alert-cooldown');
+            const statusEl = document.getElementById('sim-alert-status');
+            const events = Array.from(document.querySelectorAll('.sim-alert-event:checked')).map(cb => cb.value);
+            try {
+                const res = await fetch('/api/cctv/alerts/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        enabled: Boolean(enabledEl && enabledEl.checked),
+                        events: events,
+                        cooldown_sec: Number(cooldownEl ? cooldownEl.value : 15),
+                        recipient_email: (window.ADMIN_EMAIL || '').trim() || undefined
+                    })
+                });
+                if (res.ok) {
+                    const payload = await res.json();
+                    const cfg = payload.config || {};
+                    if (statusEl) {
+                        statusEl.textContent = cfg.enabled
+                            ? (cfg.recipient_email ? `Active → ${cfg.recipient_email}` : 'Active (Sign in for email)')
+                            : 'Off';
+                        statusEl.style.color = cfg.enabled ? '#059669' : '#64748b';
+                    }
+                }
+            } catch (err) {
+                console.warn('Could not save CCTV alert config:', err);
+            }
+        }
+
+        function drawSimOverlays(data) {
+            if (simCtx && simCanvas) {
+                simCtx.clearRect(0, 0, simCanvas.width, simCanvas.height);
+            }
+
+            const persons = data.cctv_persons || [];
+            const interactions = data.cctv_interactions || [];
+
+            let workingCount = 0;
+            let phoneCount = 0;
+            let conversingCount = 0;
+            let idleCount = 0;
+            const frameCategories = {};
+
+            persons.forEach(p => {
+                const cat = classifyCctvPersonCategory(p);
+                frameCategories[cat] = (frameCategories[cat] || 0) + 1;
+                if (cat === 'Phone Usage') {
+                    phoneCount++;
+                } else if (cat === 'Dialogue / Conversing') {
+                    conversingCount++;
+                } else if (cat === 'Looking Away / Idle') {
+                    idleCount++;
+                } else if (cat === 'Screen-facing') {
+                    workingCount++;
+                }
+            });
+
+            if (!isSimSessionPaused) {
+                simActivityTotals.working += workingCount;
+                simActivityTotals.phone += phoneCount;
+                simActivityTotals.conversing += conversingCount;
+                simActivityTotals.idle += idleCount;
+                Object.entries(frameCategories).forEach(([cat, cnt]) => {
+                    simActivityTotals.categories[cat] = (simActivityTotals.categories[cat] || 0) + cnt;
+                });
+                simActivityTotals.frames += 1;
+                updateSimDonutChart();
+            }
+
+            const totalPeople = Number.isFinite(lockedTotalPeople)
+                ? lockedTotalPeople
+                : (Number.isFinite(data.total_people) ? data.total_people : persons.length);
+            const confidentPeople = Number.isFinite(data.confident_people)
+                ? data.confident_people
+                : persons.filter(p => p && p.is_confident !== false).length;
+
+            const detectedPill = document.getElementById('sim-detected-pill');
+            const summaryPill = document.getElementById('sim-summary-pill');
+            if (detectedPill) detectedPill.textContent = `Total: ${totalPeople} • Confident: ${confidentPeople}`;
+            if (summaryPill) {
+                summaryPill.textContent = `Total People: ${totalPeople} • ${interactions.length} Interaction`;
+            }
+        }
+
+        function updateReferenceHighlights(data) {
+            const persons = data.cctv_persons || [];
+            const totalPeople = Number.isFinite(lockedTotalPeople)
+                ? lockedTotalPeople
+                : (Number.isFinite(data.total_people) ? data.total_people : persons.length);
+            const activeNamesEl = document.getElementById('sim-active-names');
+            if (activeNamesEl) {
+                activeNamesEl.innerHTML = totalPeople
+                    ? `Crowd Activity-Only Mode: <strong>Total People: ${totalPeople}</strong>`
+                    : 'Crowd Activity-Only Mode: <strong>Anonymous YOLOv8n + ByteTrack (No Face Recognition)</strong>';
+            }
+            if (data.alert_triggered) {
+                const statusEl = document.getElementById('sim-alert-status');
+                if (statusEl) {
+                    statusEl.textContent = `Snapshot sent: ${data.alert_triggered}`;
+                    statusEl.style.color = '#dc2626';
+                }
+            }
+        }
+
+        async function endSimSessionAndEmail() {
+            const loggedInEmail = (window.ADMIN_EMAIL || '').trim();
+            const recipient = loggedInEmail
+                ? loggedInEmail
+                : prompt('Enter admin email address to receive the session report:', '');
+            if (!recipient || !recipient.trim()) return;
+
+            if (isSimRunning) {
+                toggleSimulation();
+            }
+
+            const pct = getSimPercentages();
+            const dynamicItems = getSimDynamicItems();
+            const categoriesMap = {};
+            dynamicItems.forEach(item => {
+                categoriesMap[item.label] = Number(item.pct.toFixed(1));
+            });
+            const cctvSummary = {
+                frames: simActivityTotals.frames,
+                categories: categoriesMap,
+                working_pct: Number(pct.working.toFixed(1)),
+                idle_pct: Number(pct.idle.toFixed(1)),
+                conversing_pct: Number(pct.conversing.toFixed(1)),
+                phone_pct: Number(pct.phone.toFixed(1))
+            };
+
+            const btn = document.getElementById('sim-end-email-btn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Refining with I3D & Sending...';
+            }
+            try {
+                const res = await fetch('/api/session/end', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        recipient_email: recipient.trim(),
+                        cctv_summary: cctvSummary,
+                        session_type: 'cctv'
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const emailRes = data.email_result || {};
+                    const i3dInfo = data.i3d_refinement
+                        ? `\nI3D (${data.i3d_refinement.backbone}) refined ${data.i3d_refinement.refined_windows} clip window(s).`
+                        : '';
+                    if (emailRes.sent) {
+                        alert(`Session ended! Report emailed to ${emailRes.recipient} (${emailRes.method || 'email'}).${i3dInfo}`);
+                        resetSimDonut();
+                        updateSimSessionPauseUI(false);
+                    } else {
+                        alert(`Session ended, but email failed: ${emailRes.error || 'Unknown email error'}${i3dInfo}`);
+                        updateSimSessionPauseUI(false);
+                    }
+                } else {
+                    alert(`Failed to end session: ${data.error || 'Unknown error'}`);
+                }
+            } catch (err) {
+                alert('Failed to end session: ' + err.message);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'End Session & Email';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

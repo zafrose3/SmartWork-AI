@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartWork AI — Employee Directory</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+    <link rel="icon" type="image/png" href="/static/logo_favicon.png">
+    <link rel="shortcut icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/css/style.css?v=7">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <div class="logo-box">
+                <img src="/static/logo_favicon.png" alt="SmartWork AI Logo">
+            </div>
+            <div>
+                <h1>SmartWork AI</h1>
+                <p class="subtitle">Employee Directory • Engagement & Dialogue Analytics</p>
+            </div>
+        </div>
+
+        <div class="header-status">
+            {% if admin_email %}
+            <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;">{{ admin_email }}</span>
+            {% endif %}
+            <div class="time-clock" id="live-clock">--:--:--</div>
+            <div style="display: flex; gap: 8px; margin-left: 10px; align-items: center;">
+                <a href="/dashboard" class="btn-sm" style="background: #334155; color: #ffffff; text-decoration: none; font-weight: 700;">Back to Dashboard</a>
+                <a href="/kiosk" class="btn-sm" style="background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; text-decoration: none;">Face Registration</a>
+                <a href="/logout" class="btn-sm" style="background: #fef2f2; border: 1.5px solid #fecaca; color: #dc2626; text-decoration: none;">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main style="max-width: 1400px; margin: 0 auto;">
+        <section class="card panel-leaderboard">
+            <div class="panel-header">
+                <div>
+                    <h3>Who is Conversing & Who is Not (Employee Directory)</h3>
+                    <p class="panel-sub">Tracks active screen engagement vs. dialogue/conversing time, absences, and productivity scores</p>
+                </div>
+                <div class="filter-controls">
+                    <input type="text" id="employeeSearch" placeholder="Search by name, role, workstation..." onkeyup="filterLeaderboard()">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table" id="leaderboardTable">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Role</th>
+                            <th>Workstation</th>
+                            <th>Department</th>
+                            <th>Screen-Facing (Working)</th>
+                            <th>Looking Away</th>
+                            <th>Dialogue / Conversing</th>
+                            <th>Absence</th>
+                            <th>Productivity Score</th>
+                            <th>Status Badge</th>
+                            <th>Supervisor Review</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>window.ADMIN_EMAIL = {{ (admin_email or "") | tojson }};</script>
+    <script src="/static/js/dashboard.js?v=17"></script>
+</body>
+</html>

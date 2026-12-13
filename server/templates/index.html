@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartWork AI - Command Center & Live CV Hub</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+    <link rel="icon" type="image/png" href="/static/logo_favicon.png">
+    <link rel="shortcut icon" href="/static/favicon.ico">
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+    <link rel="stylesheet" href="/static/css/style.css?v=7">
+    <!-- Chart.js for Donut and Trend Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .live-cv-section {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 1024px) {
+            .live-cv-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        .camera-card {
+            background: #ffffff;
+            border: 2px solid #bfdbfe;
+            border-radius: 24px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--card-shadow);
+        }
+        .dash-camera-box {
+            position: relative;
+            background: #090e17;
+            border-radius: 18px;
+            overflow: hidden;
+            aspect-ratio: 16 / 10;
+            max-height: 340px;
+            min-height: 240px;
+            border: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 16px rgba(148, 163, 184, 0.12);
+        }
+        .dash-cam-placeholder {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, #ffffff 0%, #f8fafc 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            z-index: 5;
+            transition: opacity 0.25s ease;
+        }
+        .dash-cam-placeholder.hidden {
+            display: none !important;
+        }
+        .placeholder-icon {
+            font-size: 2.4rem;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+        .placeholder-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .placeholder-desc {
+            font-size: 0.84rem;
+            color: #64748b;
+            max-width: 420px;
+            line-height: 1.5;
+        }
+        #dash-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        #dash-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+        .camera-top-hud {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .dash-hud-badge {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .camera-bottom-hud {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .btn-live-cv {
+            width: 100%;
+            padding: 13px;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+        }
+        .btn-live-cv:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+        }
+        .btn-live-cv.active {
+            background: #dc2626;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+        }
+        .side-col-split {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .enrolled-box {
+            background: #fafbfc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 24px;
+            flex: 1;
+            box-shadow: var(--card-shadow);
+        }
+        .enrolled-items-list {
+            max-height: 260px;
+            overflow-y: auto;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+            margin-top: 12px;
+        }
+        .enrolled-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.15s ease;
+        }
+        .enrolled-row:hover {
+            background: #f1f5f9;
+        }
+        .enrolled-row:last-child {
+            border-bottom: none;
+        }
+        .btn-delete-emp {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-delete-emp:hover {
+            background: #fee2e2;
+            border-color: #f87171;
+            color: #b91c1c;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15);
+        }
+        .btn-delete-emp:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Top Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo-box">
+                <img src="/static/logo_favicon.png" alt="SmartWork AI Logo">
+            </div>
+            <div>
+                <h1>SmartWork AI</h1>
+                <p class="subtitle">Workstation Fleet Monitoring • Face Recognition • Dialogue & Engagement Analytics</p>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span id="vps-status-text" style="display: none;"></span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button class="btn-sm" id="header-btn-cv" onclick="toggleDashCV()">
+                    Start
+                </button>
+                <button class="btn-sm" id="header-btn-pause-session" onclick="toggleSessionPause()" style="background: #f59e0b; color: #ffffff; border: none; font-weight: 700;">
+                    Pause Session
+                </button>
+                <button class="btn-sm" id="header-btn-end-session" onclick="endSessionAndEmail()" style="background: #059669; color: #ffffff; border: none; font-weight: 700;">
+                    End Session &amp; Email
+                </button>
+                <a href="/simulation" class="btn-sm" style="background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; text-decoration: none; font-weight: 600;">CCTV Simulation</a>
+                <a href="/directory" class="btn-sm" style="background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; text-decoration: none; font-weight: 600;">Employee Directory</a>
+                <a href="/" class="btn-sm" style="background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;" title="Home">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    Home
+                </a>
+                <a href="/logout" class="btn-sm" style="background: #fef2f2; border: 1.5px solid #fecaca; color: #dc2626; text-decoration: none;">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-grid">
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            <!-- Metric Cards Bar -->
+            <section class="metrics-row">
+                <div class="metric-card">
+                    <span class="metric-label">Screen-Facing (Working)</span>
+                    <h2 class="metric-val" id="val-screen-time">0.0h</h2>
+                    <span class="metric-sub" id="pct-screen-time">0.0% of day</span>
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-label">Looking Away (Disengaged)</span>
+                    <h2 class="metric-val" id="val-away-time">0.0h</h2>
+                    <span class="metric-sub" id="pct-away-time">0.0% of day</span>
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-label">Dialogue / Conversing</span>
+                    <h2 class="metric-val" id="val-chat-time">0.0h</h2>
+                    <span class="metric-sub" id="pct-chat-time">0.0% of day</span>
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-label">Workstation Absence</span>
+                    <h2 class="metric-val" id="val-absent-time">0.0h</h2>
+                    <span class="metric-sub" id="pct-absent-time">0.0% of day</span>
+                </div>
+            </section>
+
+            <!-- Live CV Monitoring & Enrolled Faces Section (Boss Control Center) -->
+            <section class="live-cv-section">
+                <!-- Left: Live CV Camera Monitor -->
+                <div class="camera-card">
+                    <div class="panel-header" style="margin-bottom: 14px;">
+                        <div>
+                            <h3>Workstation Live CV Camera Node</h3>
+                            <p class="panel-sub">
+                                Manager-controlled YuNet face detection, SFace recognition & distraction alerts
+                            </p>
+                        </div>
+                        <div style="display: none; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span style="font-size: 0.82rem; color: #64748b; font-weight: 600;">Station:</span>
+                            <select id="dash-ws-select" style="background: #f8fafc; border: 1.5px solid #cbd5e1; color: #0f172a; padding: 5px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;">
+                                <option value="WS-01">WS-01 (Station 1)</option>
+                                <option value="WS-02">WS-02 (Station 2)</option>
+                                <option value="WS-03">WS-03 (Station 3)</option>
+                                <option value="WS-04">WS-04 (Station 4)</option>
+                            </select>
+                            <span style="font-size: 0.82rem; color: #64748b; font-weight: 600;">Camera:</span>
+                            <select id="dash-cam-mode-select" style="background: #f8fafc; border: 1.5px solid #cbd5e1; color: #0f172a; padding: 5px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;">
+                                <option value="webcam" selected>Laptop / Webcam</option>
+                                <option value="auto">Auto (Webcam / CCTV)</option>
+                                <option value="cctv">CCTV / Overhead</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="dash-camera-box">
+                        <video id="dash-video" autoplay playsinline muted></video>
+                        <canvas id="dash-canvas"></canvas>
+                        <img id="dash-edge-feed" style="display: none; width: 100%; height: 100%; object-fit: contain;" alt="Raspberry Pi Live Feed">
+
+                        <!-- Standby Placeholder -->
+                        <div class="dash-cam-placeholder" id="dash-cam-placeholder">
+                            <div class="placeholder-title" id="placeholder-title">Workstation Camera Standby</div>
+                            <p class="placeholder-desc" id="placeholder-desc">
+                                Live surveillance is currently on standby. As the manager, you choose when to initiate live CV monitoring on this station.
+                            </p>
+                            <div style="display: flex; gap: 10px; margin-top: 14px;">
+                                <button type="button" class="btn-sm" onclick="toggleDashCV()" style="background: #2563eb; color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                                    Start Live CV Monitor
+                                </button>
+                                <a href="/kiosk" target="_blank" style="background: #ffffff; color: #334155; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; border: 1.5px solid #cbd5e1;">
+                                    Open Face Registration ↗
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Top HUD -->
+                        <div class="camera-top-hud">
+                            <span class="dash-hud-badge">
+                                <span class="pulse-dot" id="dash-cam-dot" style="background: #94a3b8;"></span>
+                                <span id="dash-cam-status">Camera Standby</span>
+                            </span>
+                            <span class="dash-hud-badge" id="dash-laptop-badge" style="display: none; background: rgba(37,99,235,0.9); color: #ffffff;">
+                                Laptop Active
+                            </span>
+                        </div>
+
+                        <!-- Bottom HUD -->
+                        <div class="camera-bottom-hud" style="justify-content: flex-end;">
+                            <div class="dash-hud-badge" id="dash-hud-state-box" style="font-size: 0.85rem; margin-left: auto;">
+                                <span id="dash-hud-state">Workstation Standby</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn-live-cv" id="dash-btn-cv" onclick="toggleDashCV()">
+                        Start Live CV Monitor (Boss Control)
+                    </button>
+                </div>
+
+                <!-- Right: Enrolled Profiles Directory -->
+                <div class="side-col-split">
+                    <div class="enrolled-box">
+                        <div class="panel-header" style="margin-bottom: 8px;">
+                            <div>
+                                <h3 style="color: #4338ca; display: flex; align-items: center; gap: 8px;">
+                                    Enrolled Faces Directory
+                                    <span id="dash-enrolled-count" style="font-size: 0.75rem; background: #e0e7ff; color: #4338ca; padding: 2px 8px; border-radius: 12px; font-weight: 700;">0</span>
+                                </h3>
+                                <p class="panel-sub">Manage registered employees or delete profiles to allow re-enrollment</p>
+                            </div>
+                            <button class="btn-sm" onclick="fetchEnrolledFaces()" style="background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155;">↻ Refresh</button>
+                        </div>
+                        <div class="enrolled-items-list" id="dash-enrolled-list">
+                            <!-- Populated dynamically via fetchEnrolledFaces -->
+                        </div>
+                        <div style="margin-top: 14px; padding: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; font-size: 0.8rem; color: #64748b; line-height: 1.5;">
+                            Face registration is performed at the <strong>Face Registration Terminal</strong>. Live surveillance capture and telemetry analytics are controlled here in the manager dashboard.
+                            <div style="margin-top: 6px;">
+                                <a href="/kiosk" target="_blank" style="color: #2563eb; font-weight: 600; text-decoration: none;">Open Face Registration for New Enrollment &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Workstation Email Alerts -->
+                    <div class="enrolled-box" style="margin-top: 14px; padding: 16px 18px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                            <label style="display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 0.92rem; color: #1e1b4b; cursor: pointer;">
+                                <input type="checkbox" id="dash-alert-enabled" onchange="saveDashAlertConfig()">
+                                Live Email Alerts
+                            </label>
+                            <span id="dash-alert-status" style="font-size: 0.78rem; font-weight: 600; color: #64748b;">Off</span>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.82rem; color: #334155; margin-bottom: 10px;">
+                            <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" class="dash-alert-event" value="Phone Usage" checked onchange="saveDashAlertConfig()">
+                                Phone Usage
+                            </label>
+                            <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" class="dash-alert-event" value="Dialogue / Conversing" onchange="saveDashAlertConfig()">
+                                Dialogue / Conversing
+                            </label>
+                            <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" class="dash-alert-event" value="Looking Away / Idle" onchange="saveDashAlertConfig()">
+                                Looking Away / Idle
+                            </label>
+                            <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" class="dash-alert-event" value="Workstation Absence" onchange="saveDashAlertConfig()">
+                                Absence / Away
+                            </label>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; color: #475569;">
+                            <label for="dash-alert-cooldown">Cooldown:</label>
+                            <select id="dash-alert-cooldown" onchange="saveDashAlertConfig()" style="padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: #fff;">
+                                <option value="15" selected>15s</option>
+                                <option value="20">20s</option>
+                                <option value="30">30s</option>
+                                <option value="45">45s</option>
+                                <option value="60">60s</option>
+                                <option value="120">120s</option>
+                            </select>
+                            <input type="email" id="dash-alert-email" placeholder="Alert email (optional)" onchange="saveDashAlertConfig()" style="flex: 1; min-width: 170px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: #fff;">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Supervisor Prolonged Dialogue Review Section -->
+            <section class="card" id="dialogue-review-section" style="display: none; border-left: 4px solid #ec4899;">
+                <div class="panel-header" style="margin-bottom: 12px;">
+                    <div>
+                        <h3 style="margin-bottom: 2px;">Supervisor Dialogue Review</h3>
+                        <p class="panel-sub" style="margin: 0;">Prolonged conversing detected — flag whether the interaction is casual chit-chat or work-related dialogue.</p>
+                    </div>
+                    <span class="live-badge" style="background: rgba(236,72,153,0.12); color: #be185d;">SUPERVISOR ACTION</span>
+                </div>
+                <div id="dialogue-review-list" style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- Main Middle Section: Summary Donut -->
+            <section class="middle-split" style="grid-template-columns: 1fr;">
+                <!-- Activity Distribution Donut -->
+                <div class="card panel-donut">
+                    <div class="panel-header">
+                        <h3>Activity Distribution (Daily Summary)</h3>
+                    </div>
+                    <div class="donut-wrapper">
+                        <canvas id="activityDonutChart"></canvas>
+                        <div class="donut-center-label">
+                            <span class="total-hours" id="donut-total-hrs">0.0h</span>
+                            <span class="total-sub">Total</span>
+                        </div>
+                    </div>
+                    <div class="donut-legend" id="donut-custom-legend">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lower Section: Employee Directory Redirect -->
+            <section class="card" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                <div>
+                    <h3 style="margin-bottom: 4px;">Employee Directory &amp; Productivity Breakdown</h3>
+                    <p class="panel-sub" style="margin: 0;">View per-employee screen-facing hours, dialogue/conversing time, absences, and focus scores on a dedicated page.</p>
+                </div>
+                <a href="/directory" style="background: transparent; color: #4c1d95; text-decoration: none; padding: 6px 10px; border-radius: 0; font-weight: 700; font-size: 0.9rem; white-space: nowrap;">
+                    Open Employee Directory →
+                </a>
+            </section>
+        </div>
+    </main>
+
+    <!-- Floating Action Toast Notification -->
+    <div id="dash-toast" style="position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: none; background: #0f172a; color: #ffffff; padding: 12px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); font-weight: 600; font-size: 0.88rem; border-left: 4px solid #10b981; transition: all 0.3s ease;"></div>
+
+    <script>window.ADMIN_EMAIL = {{ (admin_email or "") | tojson }};</script>
+    <script src="/static/js/dashboard.js?v=21"></script>
+</body>
+</html>

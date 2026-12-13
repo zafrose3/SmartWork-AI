@@ -1,0 +1,32 @@
+# MediaMTX configuration for Raspberry Pi CSI ribbon camera
+# Streams H.264 video via WebRTC (:8889/cam/whep) to the dashboard
+# and via local RTSP (rtsp://127.0.0.1:8554/cam) to embedded_node.py AI.
+
+logLevel: info
+logDestinations: [stdout]
+
+writeQueueSize: 1024
+
+rtsp: yes
+rtspAddress: :8554
+
+webrtc: yes
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+
+hls: no
+rtmp: no
+srt: no
+
+paths:
+  cam:
+    source: rpiCamera
+    rpiCameraWidth: 640
+    rpiCameraHeight: 480
+    rpiCameraFPS: 15
+    rpiCameraBitrate: 500000
+    rpiCameraIDRPeriod: 15
+    # Set both to true only if the CSI camera module is physically mounted upside down.
+    rpiCameraHFlip: false
+    rpiCameraVFlip: false
+    rpiCameraTextOverlayEnable: false

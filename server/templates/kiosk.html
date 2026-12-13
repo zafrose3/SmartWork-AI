@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartWork AI — Face Registration Terminal</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+    <link rel="icon" type="image/png" href="/static/logo_favicon.png">
+    <link rel="shortcut icon" href="/static/favicon.ico">
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+    <link rel="stylesheet" href="/static/css/style.css?v=7">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body.kiosk-body {
+            background: #ffffff;
+            background-attachment: fixed;
+            color: #2e1065;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 18px 28px 28px;
+        }
+
+        /* Top Navigation Bar */
+        .kiosk-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            border: 1.5px solid #d8b4fe;
+            border-radius: 16px;
+            padding: 12px 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 20px -2px rgba(59, 7, 100, 0.08);
+        }
+
+        .kiosk-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 28px;
+            flex: 1;
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .kiosk-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Camera Frame */
+        .camera-container {
+            position: relative;
+            background: #090e17;
+            border-radius: 20px;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            border: 3px solid #ffffff;
+            box-shadow: 0 16px 36px rgba(148, 163, 184, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.3s ease;
+        }
+
+        #webcam-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* mirror */
+        }
+
+        #overlay-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .camera-hud {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .camera-hud-bottom {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-badge {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        /* Right Panel: Dedicated Registration Form */
+        .kiosk-panel {
+            background: #ffffff;
+            border: 2px solid #bfdbfe;
+            border-radius: 24px;
+            padding: 28px 32px;
+            box-shadow: 0 12px 32px rgba(148, 163, 184, 0.15);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #2563eb;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            align-self: flex-start;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .kiosk-form .form-group {
+            margin-bottom: 14px;
+        }
+
+        .kiosk-form label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .kiosk-form input, .kiosk-form select {
+            width: 100%;
+            padding: 11px 14px;
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            color: #0f172a;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .kiosk-form input:focus, .kiosk-form select:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .btn-capture {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-capture:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-capture:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 5-Angle Capture Stepper */
+        .angle-stepper-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+
+        .angle-chips-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .angle-chip {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .angle-chip:hover {
+            border-color: #2563eb;
+            background: #f0f7ff;
+        }
+
+        .angle-chip.active {
+            border-color: #2563eb;
+            background: #eff6ff;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+        }
+
+        .angle-chip.captured {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .angle-chip .icon {
+            font-size: 1.15rem;
+            display: block;
+        }
+
+        .angle-chip .label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #1e293b;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .angle-chip .status {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #64748b;
+            display: block;
+        }
+
+        .angle-chip.captured .status {
+            color: #059669;
+            font-weight: 700;
+        }
+
+        .angle-directive {
+            background: #eff6ff;
+            border-left: 3.5px solid #2563eb;
+            padding: 10px 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-snap-angle {
+            flex: 1;
+            padding: 11px;
+            background: #3b82f6;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-snap-angle:hover {
+            background: #2563eb;
+        }
+
+        .btn-reset-angles {
+            padding: 11px 14px;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #64748b;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reset-angles:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .feedback-banner {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-top: 14px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .feedback-success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #059669;
+        }
+
+        .feedback-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+
+        .kiosk-info-card {
+            margin-top: 20px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 0.8rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .kiosk-info-card strong {
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body class="kiosk-body">
+    <!-- Floating Navigation Bar -->
+    <header class="kiosk-nav">
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <div class="logo-box" style="width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.15);">
+                <img src="/static/logo_favicon.png" alt="SmartWork AI Logo" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <div>
+                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0; color: #0f172a;">SmartWork AI — Face Registration</h2>
+                <span style="font-size: 0.78rem; color: #64748b; font-weight: 500;">Workstation Face Enrollment Terminal</span>
+            </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 0.82rem; color: #64748b; font-weight: 600;">Workstation:</span>
+                <select id="kiosk-workstation-select" style="background: #f8fafc; border: 1.5px solid #cbd5e1; color: #0f172a; padding: 5px 10px; border-radius: 8px; font-weight: 600; font-size: 0.82rem;">
+                    <option value="WS-01">WS-01 (Station 1)</option>
+                    <option value="WS-02">WS-02 (Station 2)</option>
+                    <option value="WS-03">WS-03 (Station 3)</option>
+                    <option value="WS-04">WS-04 (Station 4)</option>
+                </select>
+            </div>
+            <a href="/dashboard" class="btn-sm" style="background: #334155; color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 0.82rem;">Laptop Dashboard</a>
+            <a href="/" class="btn-sm" style="background: #ffffff; border: 1px solid #cbd5e1; color: #334155; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 0.82rem;">View Selector</a>
+            <a href="/logout" class="btn-sm" style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 0.82rem;">Logout</a>
+        </div>
+    </header>
+
+    <!-- Main Kiosk Stage -->
+    <main class="kiosk-grid">
+        <!-- Left Column: Video & Face Alignment Reticle -->
+        <div>
+            <div class="camera-container">
+                <video id="webcam-video" autoplay playsinline muted></video>
+                <canvas id="overlay-canvas"></canvas>
+
+                <!-- Top HUD -->
+                <div class="camera-hud">
+                    <span class="hud-badge">
+                        <span class="pulse-dot" id="camera-dot"></span>
+                        <span id="camera-status-text">Camera Active</span>
+                    </span>
+                    <span class="hud-badge" style="background: rgba(37,99,235,0.85);">
+                        Face Enrollment Mode
+                    </span>
+                </div>
+
+                <!-- Bottom HUD: Framing Instruction -->
+                <div class="camera-hud-bottom">
+                    <div class="hud-badge" style="font-size: 0.82rem; background: rgba(15, 23, 42, 0.88);">
+                        <span>Align your face inside the center framing oval</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Face Framing Guide -->
+            <div style="margin-top: 14px; background: #ffffff; padding: 14px 20px; border-radius: 14px; border: 1.5px solid #e2e8f0; font-size: 0.84rem; color: #475569; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 14px rgba(148, 163, 184, 0.08);">
+                <span><strong>Tip:</strong> Position face clearly in indoor lighting. YuNet detects 5 landmarks and SFace generates a 128-D biometric vector.</span>
+                <span id="fps-counter" style="color: #2563eb; font-weight: 700;">Ready</span>
+            </div>
+        </div>
+
+        <!-- Right Column: Dedicated Face Registration Form with 5-Angle Guided Enrollment -->
+        <div class="kiosk-panel">
+            <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 14px; color: #0f172a;">Face Registration Terminal</h3>
+
+            <form class="kiosk-form" onsubmit="submitFaceRegistration(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Employee ID</label>
+                        <input type="text" id="reg-emp-id" placeholder="EMP007" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Assigned Workstation</label>
+                        <input type="text" id="reg-workstation" value="WS-01" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" placeholder="e.g. David Miller" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Role / Position</label>
+                        <input type="text" id="reg-role" placeholder="e.g. Senior Software Engineer" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" id="reg-dept" placeholder="Engineering" value="Engineering" required>
+                    </div>
+                </div>
+
+                <!-- 5-Angle Guided Stepper -->
+                <div class="angle-stepper-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 0.82rem; font-weight: 700; color: #1e293b;">
+                            Biometric Pose Coverage (5 Angles)
+                        </span>
+                        <span id="angle-progress-badge" style="font-size: 0.74rem; font-weight: 700; background: #eff6ff; color: #2563eb; padding: 2px 8px; border-radius: 12px; border: 1px solid #bfdbfe;">
+                            0 / 5 Captured
+                        </span>
+                    </div>
+
+                    <!-- 5 Angle Chips -->
+                    <div class="angle-chips-grid">
+                        <div class="angle-chip active" id="chip-front" onclick="selectAngle('front')">
+                            <span class="icon">1</span>
+                            <span class="label">Front</span>
+                            <span class="status" id="status-front">Current</span>
+                        </div>
+                        <div class="angle-chip" id="chip-left" onclick="selectAngle('left')">
+                            <span class="icon">L</span>
+                            <span class="label">Left</span>
+                            <span class="status" id="status-left">Pending</span>
+                        </div>
+                        <div class="angle-chip" id="chip-right" onclick="selectAngle('right')">
+                            <span class="icon">R</span>
+                            <span class="label">Right</span>
+                            <span class="status" id="status-right">Pending</span>
+                        </div>
+                        <div class="angle-chip" id="chip-top" onclick="selectAngle('top')">
+                            <span class="icon">U</span>
+                            <span class="label">Tilt Up</span>
+                            <span class="status" id="status-top">Pending</span>
+                        </div>
+                        <div class="angle-chip" id="chip-bottom" onclick="selectAngle('bottom')">
+                            <span class="icon">D</span>
+                            <span class="label">Tilt Down</span>
+                            <span class="status" id="status-bottom">Pending</span>
+                        </div>
+                    </div>
+
+                    <!-- Direction Directive Banner -->
+                    <div class="angle-directive" id="angle-directive">
+                        <span id="directive-icon" style="font-size: 1.05rem; font-weight: 800; color: #334155;">1</span>
+                        <div>
+                            <strong id="directive-title" style="display: block; font-size: 0.84rem; color: #1e40af;">Step 1/5: Face Camera Directly</strong>
+                            <span id="directive-desc" style="font-size: 0.78rem; color: #3b82f6;">Look straight into the lens with a neutral expression.</span>
+                        </div>
+                    </div>
+
+                    <!-- Capture Buttons Row -->
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <button type="button" class="btn-snap-angle" id="btn-snap-angle" onclick="snapCurrentAngle()">
+                            Snap <span id="snap-angle-label">Front (1/5)</span>
+                        </button>
+                        <button type="button" class="btn-reset-angles" title="Reset all captured angles" onclick="resetCapturedAngles()">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-capture" id="btn-reg-capture">
+                    Save & Register All Angles
+                </button>
+            </form>
+
+            <div id="reg-feedback" class="feedback-banner"></div>
+
+            <!-- Quick Enrolled Directory in Kiosk -->
+            <div style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+                <button type="button" onclick="toggleKioskRoster()" style="background: #f1f5f9; border: 1.5px solid #cbd5e1; color: #334155; padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                    View / Delete Registered Employees (<span id="kiosk-enrolled-count">0</span>)
+                </button>
+            </div>
+            <div id="kiosk-roster-drawer" style="display: none; margin-top: 10px; max-height: 220px; overflow-y: auto; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 6px;">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/kiosk.js?v=7"></script>
+</body>
+</html>

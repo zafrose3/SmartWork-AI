@@ -1,0 +1,715 @@
+{
+  "session_dir": "D:\\MINIPROJECT\\server\\session_clips\\cctv_20261213_010535",
+  "backbone": "i3d_r50 (pytorchvideo)",
+  "clip_len": 16,
+  "batch_size": 8,
+  "tracks": {
+    "1": {
+      "track_id": 1,
+      "total_frames_logged": 15,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 29,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.918,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 17,
+          "end_frame": 29,
+          "start_ts": 1797104197.9002156,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Dialogue / Conversing",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.856,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "2": {
+      "track_id": 2,
+      "total_frames_logged": 5,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 12,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104183.2079928,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.916,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "3": {
+      "track_id": 3,
+      "total_frames_logged": 15,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 29,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.804,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 17,
+          "end_frame": 29,
+          "start_ts": 1797104197.9002156,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "4": {
+      "track_id": 4,
+      "total_frames_logged": 15,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 29,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.732,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 17,
+          "end_frame": 29,
+          "start_ts": 1797104197.9002156,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "5": {
+      "track_id": 5,
+      "total_frames_logged": 11,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 29,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.914,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "6": {
+      "track_id": 6,
+      "total_frames_logged": 11,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 29,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.96,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "7": {
+      "track_id": 7,
+      "total_frames_logged": 5,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Phone Usage",
+      "activity_distribution_pct": {
+        "Phone Usage": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 9,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104173.5344408,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Phone Usage",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "8": {
+      "track_id": 8,
+      "total_frames_logged": 14,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 28,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104231.0075831,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.616,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 18,
+          "end_frame": 28,
+          "start_ts": 1797104201.063581,
+          "end_ts": 1797104231.0075831,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "9": {
+      "track_id": 9,
+      "total_frames_logged": 15,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 29,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.68,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 17,
+          "end_frame": 29,
+          "start_ts": 1797104197.9002156,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.555,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "10": {
+      "track_id": 10,
+      "total_frames_logged": 10,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 29,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.96,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "11": {
+      "track_id": 11,
+      "total_frames_logged": 15,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 29,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.96,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 17,
+          "end_frame": 29,
+          "start_ts": 1797104197.9002156,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.754,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "12": {
+      "track_id": 12,
+      "total_frames_logged": 13,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Idle / Slouching",
+      "activity_distribution_pct": {
+        "Idle / Slouching": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 3,
+          "end_frame": 29,
+          "start_ts": 1797104148.4272974,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Idle / Slouching",
+          "confidence": 0.669,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 21,
+          "end_frame": 29,
+          "start_ts": 1797104207.3860295,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Idle / Slouching",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "13": {
+      "track_id": 13,
+      "total_frames_logged": 13,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 28,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104231.0075831,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.938,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 17,
+          "end_frame": 28,
+          "start_ts": 1797104197.9002156,
+          "end_ts": 1797104231.0075831,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "14": {
+      "track_id": 14,
+      "total_frames_logged": 4,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 12,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104183.2079928,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "15": {
+      "track_id": 15,
+      "total_frames_logged": 12,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 2,
+          "end_frame": 28,
+          "start_ts": 1797104142.0047715,
+          "end_ts": 1797104231.0075831,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.71,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 22,
+          "end_frame": 28,
+          "start_ts": 1797104211.2926457,
+          "end_ts": 1797104231.0075831,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "17": {
+      "track_id": 17,
+      "total_frames_logged": 15,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 29,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.696,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 17,
+          "end_frame": 29,
+          "start_ts": 1797104197.9002156,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "18": {
+      "track_id": 18,
+      "total_frames_logged": 11,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 28,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104231.0075831,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.764,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "19": {
+      "track_id": 19,
+      "total_frames_logged": 9,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 3,
+          "end_frame": 25,
+          "start_ts": 1797104148.4272974,
+          "end_ts": 1797104220.7801704,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.879,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "21": {
+      "track_id": 21,
+      "total_frames_logged": 15,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Talking / Dialogue",
+      "activity_distribution_pct": {
+        "Talking / Dialogue": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 29,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Talking / Dialogue",
+          "confidence": 0.5,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 17,
+          "end_frame": 29,
+          "start_ts": 1797104197.9002156,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Talking / Dialogue",
+          "confidence": 0.524,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "22": {
+      "track_id": 22,
+      "total_frames_logged": 9,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 2,
+          "end_frame": 28,
+          "start_ts": 1797104142.0047715,
+          "end_ts": 1797104231.0075831,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.829,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "24": {
+      "track_id": 24,
+      "total_frames_logged": 11,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 3,
+          "end_frame": 29,
+          "start_ts": 1797104148.4272974,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.708,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "26": {
+      "track_id": 26,
+      "total_frames_logged": 6,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 8,
+          "end_frame": 29,
+          "start_ts": 1797104170.372684,
+          "end_ts": 1797104234.3579717,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.6,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "27": {
+      "track_id": 27,
+      "total_frames_logged": 14,
+      "windows_evaluated": 2,
+      "i3d_refined_windows": 2,
+      "dominant_activity": "Reading / Writing (Offline)",
+      "activity_distribution_pct": {
+        "Reading / Writing (Offline)": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 1,
+          "end_frame": 28,
+          "start_ts": 1797104135.407446,
+          "end_ts": 1797104231.0075831,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.5,
+          "i3d_refined": true
+        },
+        {
+          "window_index": 1,
+          "start_frame": 18,
+          "end_frame": 28,
+          "start_ts": 1797104201.063581,
+          "end_ts": 1797104231.0075831,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Reading / Writing (Offline)",
+          "confidence": 0.579,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "34": {
+      "track_id": 34,
+      "total_frames_logged": 6,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Phone Usage",
+      "activity_distribution_pct": {
+        "Phone Usage": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 4,
+          "end_frame": 19,
+          "start_ts": 1797104153.81924,
+          "end_ts": 1797104203.147795,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Phone Usage",
+          "confidence": 0.546,
+          "i3d_refined": true
+        }
+      ]
+    },
+    "55": {
+      "track_id": 55,
+      "total_frames_logged": 4,
+      "windows_evaluated": 1,
+      "i3d_refined_windows": 1,
+      "dominant_activity": "Phone Usage",
+      "activity_distribution_pct": {
+        "Phone Usage": 100.0
+      },
+      "timeline": [
+        {
+          "window_index": 0,
+          "start_frame": 15,
+          "end_frame": 23,
+          "start_ts": 1797104191.3904488,
+          "end_ts": 1797104215.0122154,
+          "live_majority_label": "Uncertain / Desk Activity",
+          "refined_label": "Phone Usage",
+          "confidence": 0.5,
+          "i3d_refined": true
+        }
+      ]
+    }
+  }
+}
